@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# بگ دونی
 
-## Getting Started
+فروشگاه فارسی و راست‌به‌چپ کیف و اکسسوری، ساخته‌شده با Next.js 16، Prisma 7 و SQLite.
 
-First, run the development server:
+## اجرای پروژه
 
-```bash
+```powershell
+npm install
+npm run db:generate
+npm run db:migrate -- --name init
+npm run db:seed
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+پس از اجرا، برنامه در آدرس `http://localhost:3000` در دسترس است.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## متغیرهای محیطی
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+فایل `.env` باید شامل موارد زیر باشد:
 
-## Learn More
+```dotenv
+DATABASE_URL="file:./prisma/dev.db"
+AUTH_SECRET="یک-رمز-تصادفی-طولانی"
+AUTH_URL="http://localhost:3000"
+ZARINPAL_MERCHANT_ID=""
+ZARINPAL_CALLBACK_URL="http://localhost:3000/api/payments/zarinpal/callback"
+NEXT_PUBLIC_SITE_URL="http://localhost:3000"
+```
 
-To learn more about Next.js, take a look at the following resources:
+در محیط تولید، `AUTH_SECRET` و آدرس‌های سایت و درگاه را مقداردهی امن کنید.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## داده‌ها و مدیریت پایگاه‌داده
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `npm run db:generate`: ساخت Prisma Client
+- `npm run db:migrate -- --name <name>`: ساخت و اعمال migration
+- `npm run db:seed`: ورود دسته‌ها، برندها و محصولات دمو فارسی
+- `npm run db:studio`: اجرای Prisma Studio
 
-## Deploy on Vercel
+حساب مدیر نمونه بعد از seed:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- ایمیل: `admin@bagdooni.ir`
+- رمز عبور: `Bagdooni@123`
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+این داده‌ها محصولات نمایشی هستند و نباید به‌عنوان موجودی یا اطلاعات تجاری واقعی معرفی شوند.
+
+## پرداخت
+
+ثبت سفارش فعلاً از یک درگاه آزمایشی استفاده می‌کند. برای Zarinpal، پیاده‌سازی در یک لایه Provider قرار گیرد و پس از اضافه‌شدن اطلاعات معتبر سازمانی، درگاه واقعی فعال شود. برنامه هیچ پرداخت موفق جعلی ایجاد نمی‌کند.
+
+## CMS
+
+پنل مدیریت در `/admin` قرار دارد و شامل صفحات، وبلاگ، رسانه، منو، بنر، ساخت صفحه اصلی، سئو، تنظیمات فروشگاه و نقش‌های مدیریتی است.
+
+برای ایجاد داده‌های اولیه CMS و صفحات نمونه، دستور زیر را اجرا کنید:
+
+```powershell
+npm run db:seed
+```
+

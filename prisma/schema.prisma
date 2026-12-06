@@ -1,0 +1,560 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum UserRole {
+  CUSTOMER
+  ADMIN
+  SUPER_ADMIN
+  CONTENT_MANAGER
+  PRODUCT_MANAGER
+  ORDER_MANAGER
+}
+
+enum ContentStatus {
+  DRAFT
+  PUBLISHED
+  SCHEDULED
+  ARCHIVED
+}
+
+enum MenuLocation {
+  HEADER
+  FOOTER
+  MOBILE
+}
+
+enum BannerPlacement {
+  HOMEPAGE_HERO
+  HOMEPAGE_PROMOTION
+  CATEGORY
+  PRODUCT
+  CAMPAIGN
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  REFUNDED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum PaymentProvider {
+  MOCK
+  ZARINPAL
+}
+
+model User {
+  id           String         @id @default(cuid())
+  name         String
+  email        String         @unique
+  phone        String         @unique
+  passwordHash String
+  role         UserRole       @default(CUSTOMER)
+  addresses    Address[]
+  orders       Order[]
+  carts        Cart[]
+  wishlists    Wishlist[]
+  permissions  Json?
+  authoredPosts BlogPost[] @relation("PostAuthor")
+  editedPosts   BlogPost[] @relation("PostEditor")
+  authoredPages Page[]     @relation("PageAuthor")
+  editedPages   Page[]     @relation("PageEditor")
+  revisions     ContentRevision[]
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  @@index([role])
+}
+
+model Address {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fullName   String
+  phone      String
+  province   String
+  city       String
+  postalCode String
+  line1      String
+  line2      String?
+  isDefault  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model Category {
+  id          String     @id @default(cuid())
+  name        String
+  slug        String     @unique
+  description String?
+  image       String?
+  parentId    String?
+  parent      Category?  @relation("CategoryHierarchy", fields: [parentId], references: [id])
+  children    Category[] @relation("CategoryHierarchy")
+  products    Product[]
+  isActive    Boolean    @default(true)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@index([parentId])
+  @@index([isActive])
+}
+
+model Brand {
+  id        String    @id @default(cuid())
+  name      String
+  slug      String    @unique
+  products  Product[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Product {
+  id            String                 @id @default(cuid())
+  name          String
+  slug          String                 @unique
+  description   String
+  shortDescription String?
+  price         Int
+  compareAtPrice Int?
+  costPrice     Int?
+  sku           String                 @unique
+  stock         Int                    @default(0)
+  isActive      Boolean                @default(true)
+  isFeatured    Boolean                @default(false)
+  categoryId    String
+  category      Category               @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  brandId       String?
+  brand         Brand?                 @relation(fields: [brandId], references: [id], onDelete: SetNull)
+  images        ProductImage[]
+  variants      ProductVariant[]
+  attributeValues ProductAttributeValue[]
+  cartItems     CartItem[]
+  orderItems    OrderItem[]
+  wishlistItems WishlistItem[]
+  createdAt     DateTime               @default(now())
+  updatedAt     DateTime               @updatedAt
+
+  @@index([categoryId, isActive])
+  @@index([brandId, isActive])
+  @@index([isFeatured, isActive])
+  @@index([price])
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  alt       String
+  position  Int     @default(0)
+
+  @@index([productId, position])
+}
+
+model ProductVariant {
+  id        String     @id @default(cuid())
+  productId String
+  product   Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+  name      String
+  sku       String     @unique
+  color     String?
+  size      String?
+  price     Int?
+  stock     Int        @default(0)
+  cartItems CartItem[]
+  orderItems OrderItem[]
+
+  @@index([productId])
+}
+
+model ProductAttribute {
+  id     String                  @id @default(cuid())
+  name   String                  @unique
+  slug   String                  @unique
+  values ProductAttributeValue[]
+}
+
+model ProductAttributeValue {
+  id          String           @id @default(cuid())
+  productId   String
+  product     Product          @relation(fields: [productId], references: [id], onDelete: Cascade)
+  attributeId String
+  attribute   ProductAttribute @relation(fields: [attributeId], references: [id], onDelete: Cascade)
+  value       String
+
+  @@unique([productId, attributeId])
+  @@index([attributeId])
+}
+
+model Cart {
+  id        String     @id @default(cuid())
+  userId    String?
+  user      User?      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessionId String?    @unique
+  items     CartItem[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@index([userId])
+}
+
+model CartItem {
+  id        String          @id @default(cuid())
+  cartId    String
+  cart      Cart            @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product         @relation(fields: [productId], references: [id], onDelete: Restrict)
+  variantId String?
+  variant   ProductVariant? @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  quantity  Int
+
+  @@unique([cartId, productId, variantId])
+  @@index([productId])
+}
+
+model Wishlist {
+  id        String         @id @default(cuid())
+  userId    String
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items     WishlistItem[]
+  createdAt DateTime       @default(now())
+
+  @@unique([userId])
+}
+
+model WishlistItem {
+  id         String   @id @default(cuid())
+  wishlistId String
+  wishlist   Wishlist @relation(fields: [wishlistId], references: [id], onDelete: Cascade)
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([wishlistId, productId])
+}
+
+model Order {
+  id              String      @id @default(cuid())
+  number          String      @unique
+  userId          String?
+  user            User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  status          OrderStatus @default(PENDING)
+  subtotal        Int
+  discount        Int         @default(0)
+  shipping        Int         @default(0)
+  total           Int
+  customerName    String
+  customerPhone   String
+  shippingAddress String
+  postalCode      String
+  notes           String?
+  items           OrderItem[]
+  payment         Payment?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+}
+
+model OrderItem {
+  id        String          @id @default(cuid())
+  orderId   String
+  order     Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product         @relation(fields: [productId], references: [id], onDelete: Restrict)
+  variantId String?
+  variant   ProductVariant? @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  name      String
+  sku       String
+  unitPrice Int
+  quantity  Int
+
+  @@index([productId])
+  @@index([variantId])
+}
+
+model Payment {
+  id              String          @id @default(cuid())
+  orderId         String          @unique
+  order           Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  provider        PaymentProvider
+  status          PaymentStatus   @default(PENDING)
+  amount          Int
+  reference       String?
+  providerPayload Json?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  @@index([status])
+}
+
+model Coupon {
+  id             String    @id @default(cuid())
+  code           String    @unique
+  percentage     Int?
+  fixedAmount    Int?
+  minimumAmount  Int       @default(0)
+  maxUses        Int?
+  usedCount      Int       @default(0)
+  expiresAt      DateTime?
+  isActive       Boolean   @default(true)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([isActive, expiresAt])
+}
+
+model NewsletterSubscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  @@index([isActive])
+}
+
+model InventoryTransaction {
+  id        String   @id @default(cuid())
+  productId String
+  variantId String?
+  quantity  Int
+  reason    String
+  reference String?
+  createdAt DateTime @default(now())
+
+  @@index([productId, createdAt])
+}
+
+model Page {
+  id             String        @id @default(cuid())
+  title          String
+  slug           String        @unique
+  excerpt        String?
+  content        Json
+  featuredImage  String?
+  seoTitle       String?
+  seoDescription String?
+  ogImage        String?
+  status         ContentStatus @default(DRAFT)
+  scheduledAt    DateTime?
+  publishedAt    DateTime?
+  authorId       String?
+  author         User?         @relation("PageAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  editorId       String?
+  editor         User?         @relation("PageEditor", fields: [editorId], references: [id], onDelete: SetNull)
+  revisions      ContentRevision[]
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([status, publishedAt])
+  @@index([authorId])
+}
+
+model BlogCategory {
+  id             String     @id @default(cuid())
+  name           String
+  slug           String     @unique
+  description    String?
+  seoTitle       String?
+  seoDescription String?
+  posts          BlogPost[]
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+}
+
+model BlogTag {
+  id        String        @id @default(cuid())
+  name      String        @unique
+  slug      String        @unique
+  posts     BlogPostTag[]
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+}
+
+model BlogPost {
+  id              String         @id @default(cuid())
+  title           String
+  slug            String         @unique
+  excerpt         String?
+  content         Json
+  featuredImage   String?
+  seoTitle        String?
+  seoDescription  String?
+  canonicalUrl    String?
+  ogImage         String?
+  status          ContentStatus  @default(DRAFT)
+  scheduledAt     DateTime?
+  publishedAt     DateTime?
+  readingMinutes  Int            @default(1)
+  isFeatured      Boolean        @default(false)
+  categoryId      String?
+  category        BlogCategory?  @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  authorId        String?
+  author          User?          @relation("PostAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  editorId        String?
+  editor          User?          @relation("PostEditor", fields: [editorId], references: [id], onDelete: SetNull)
+  tags            BlogPostTag[]
+  relatedProductIds Json          @default("[]")
+  revisions       ContentRevision[]
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  @@index([status, publishedAt])
+  @@index([categoryId, status])
+  @@index([isFeatured, status])
+}
+
+model BlogPostTag {
+  postId String
+  post   BlogPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  tagId  String
+  tag    BlogTag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([postId, tagId])
+  @@index([tagId])
+}
+
+model Media {
+  id         String   @id @default(cuid())
+  filename   String
+  url        String   @unique
+  mimeType   String
+  size       Int
+  width      Int?
+  height     Int?
+  alt        String?
+  uploadedBy String?
+  createdAt  DateTime @default(now())
+
+  @@index([mimeType])
+  @@index([createdAt])
+}
+
+model Menu {
+  id        String       @id @default(cuid())
+  name      String
+  location  MenuLocation @unique
+  items     MenuItem[]
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+}
+
+model MenuItem {
+  id       String     @id @default(cuid())
+  menuId   String
+  menu     Menu       @relation(fields: [menuId], references: [id], onDelete: Cascade)
+  label    String
+  url      String
+  type     String     @default("CUSTOM")
+  parentId String?
+  parent   MenuItem?  @relation("MenuHierarchy", fields: [parentId], references: [id], onDelete: Cascade)
+  children MenuItem[] @relation("MenuHierarchy")
+  position Int        @default(0)
+  isActive Boolean    @default(true)
+
+  @@index([menuId, position])
+  @@index([parentId])
+}
+
+model HomepageConfiguration {
+  id        String            @id @default(cuid())
+  isActive  Boolean           @default(true)
+  sections  HomepageSection[]
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+}
+
+model HomepageSection {
+  id             String                 @id @default(cuid())
+  configurationId String
+  configuration  HomepageConfiguration   @relation(fields: [configurationId], references: [id], onDelete: Cascade)
+  type           String
+  title          String?
+  subtitle       String?
+  description    String?
+  image          String?
+  mobileImage    String?
+  ctaText        String?
+  ctaUrl         String?
+  background     String?
+  layout         String                 @default("GRID")
+  position       Int                    @default(0)
+  isEnabled      Boolean                @default(true)
+  settings       Json?
+
+  @@index([configurationId, position])
+}
+
+model Banner {
+  id          String          @id @default(cuid())
+  title       String
+  description String?
+  desktopImage String?
+  mobileImage  String?
+  ctaText      String?
+  ctaUrl       String?
+  placement    BannerPlacement
+  priority     Int             @default(0)
+  startAt      DateTime?
+  endAt        DateTime?
+  isActive     Boolean         @default(true)
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  @@index([placement, isActive, priority])
+  @@index([startAt, endAt])
+}
+
+model StoreSetting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+model SeoSetting {
+  id               String  @id @default(cuid())
+  key              String  @unique
+  title            String?
+  description      String?
+  robots           String?
+  ogImage          String?
+  canonicalUrl     String?
+  extra            Json?
+  socialLinks      Json?
+  organizationName String?
+  updatedAt        DateTime @updatedAt
+}
+
+model ContentRevision {
+  id        String   @id @default(cuid())
+  pageId    String?
+  page      Page?    @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  postId    String?
+  post      BlogPost? @relation(fields: [postId], references: [id], onDelete: Cascade)
+  editorId  String?
+  editor    User?    @relation(fields: [editorId], references: [id], onDelete: SetNull)
+  content   Json
+  createdAt DateTime @default(now())
+
+  @@index([pageId, createdAt])
+  @@index([postId, createdAt])
+}
