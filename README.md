@@ -1,6 +1,6 @@
 # بگ دونی
 
-فروشگاه فارسی و راست‌به‌چپ کیف و اکسسوری، ساخته‌شده با Next.js 16، Prisma 7 و SQLite.
+فروشگاه فارسی و راست‌به‌چپ کیف و اکسسوری، ساخته‌شده با Next.js 16، Prisma 7 و PostgreSQL.
 
 ## اجرای پروژه
 
@@ -19,7 +19,7 @@ npm run dev
 فایل `.env` باید شامل موارد زیر باشد:
 
 ```dotenv
-DATABASE_URL="file:./prisma/dev.db"
+DATABASE_URL="postgresql://postgres:1234@localhost:5432/bagdooni"
 AUTH_SECRET="یک-رمز-تصادفی-طولانی"
 AUTH_URL="http://localhost:3000"
 ZARINPAL_MERCHANT_ID=""

@@ -86,7 +86,7 @@ const technologyGroups = [
     title: "پایگاه داده و منطق",
     items: [
       ["Prisma 7", "مدل‌سازی، migration و دسترسی امن به داده", Database],
-      ["SQLite", "ذخیره‌سازی قابل حمل و سبک داده‌های فروشگاه و CMS", Database],
+      ["PostgreSQL", "ذخیره‌سازی رابطه‌ای داده‌های فروشگاه و CMS", Database],
       ["Zod", "اعتبارسنجی ورودی‌ها و APIها", ShieldCheck],
     ],
   },
