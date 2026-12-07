@@ -26,7 +26,10 @@ export default async function Home() {
       take: 4,
       orderBy: { createdAt: "desc" },
     }),
-    prisma.homepageConfiguration.findFirst({ include: { sections: { where: { isEnabled: true }, orderBy: { position: "asc" } } } }),
+    prisma.homepageConfiguration.findFirst({
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      include: { sections: { where: { isEnabled: true }, orderBy: { position: "asc" } } },
+    }),
     prisma.banner.findMany({
       where: {
         isActive: true,
@@ -58,10 +61,10 @@ export default async function Home() {
               {hero?.description ?? "از کیف‌های روزمره تا انتخاب‌های خاص برای استایل‌های متفاوت، کیف مورد علاقه‌ات را در بگ دونی پیدا کن."}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href={hero?.ctaUrl ?? "/products"} className="inline-flex h-13 items-center gap-3 rounded-full bg-[#183d32] px-7 font-bold text-white">
+              <Link href={hero?.ctaUrl ?? "/products"} className="inline-flex h-13 cursor-pointer items-center gap-3 rounded-full bg-[#183d32] px-7 font-bold text-white transition-colors hover:bg-[#245543] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#183d32]">
                 {hero?.ctaText ?? "مشاهده محصولات"} <ArrowLeft size={18} />
               </Link>
-              <Link href="/#categories" className="inline-flex h-13 items-center rounded-full border border-[#183d32]/20 px-7 font-bold">دسته‌بندی‌ها</Link>
+              <Link href="/#categories" className="inline-flex h-13 cursor-pointer items-center rounded-full border border-[#183d32]/20 px-7 font-bold text-[#183d32] transition-colors hover:border-[#183d32] hover:bg-[#183d32]/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#183d32]">دسته‌بندی‌ها</Link>
             </div>
           </div>
           <div className="relative h-[500px] overflow-hidden rounded-[10px] bg-[#d8c8b2] md:h-[560px]">
@@ -87,7 +90,7 @@ export default async function Home() {
                 <p className="mb-2 text-sm text-[#c47c5a]">برای هر لحظه و استایل</p>
                 <h2 className="text-3xl font-black text-[#183d32] md:text-4xl">دسته‌بندی‌های محبوب</h2>
               </div>
-              <Link href="/products" className="hidden text-sm underline underline-offset-8 md:block">همه محصولات</Link>
+              <Link href="/products" className="hidden cursor-pointer text-sm underline underline-offset-8 transition-colors hover:text-[#c47c5a] md:block">همه محصولات</Link>
             </div>
             <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
               {categories.map((category, index) => (
@@ -112,7 +115,7 @@ export default async function Home() {
           <div className="container-shell">
             <div className="mb-8 flex items-end justify-between">
               <h2 className="text-3xl font-black text-[#183d32]">پیشنهادهای منتخب</h2>
-              <Link href="/products" className="text-sm underline underline-offset-8">مشاهده همه</Link>
+              <Link href="/products" className="cursor-pointer text-sm underline underline-offset-8 transition-colors hover:text-[#c47c5a]">مشاهده همه</Link>
             </div>
             <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4">
               {featured.map((product) => <ProductCard key={product.id} product={product} />)}
@@ -125,7 +128,7 @@ export default async function Home() {
             <div className="flex min-h-[380px] flex-col justify-center p-8 text-white md:p-14">
               <p className="mb-4 text-sm text-[#d8c8b2]">انتخاب‌های کوتاه و هوشمندانه</p>
               <h2 className="text-4xl font-black leading-[1.35]">{promotion?.title ?? campaignBanner?.title ?? "برای استایل‌های خاص، انتخاب‌های خاص داریم."}</h2>
-              <Link href={promotion?.ctaUrl ?? campaignBanner?.ctaUrl ?? "/products?discount=true"} className="mt-8 inline-flex h-12 w-fit items-center rounded-full bg-[#c47c5a] px-6 text-sm font-bold">{promotion?.ctaText ?? campaignBanner?.ctaText ?? "مشاهده پیشنهادها"}</Link>
+              <Link href={promotion?.ctaUrl ?? campaignBanner?.ctaUrl ?? "/products?discount=true"} className="mt-8 inline-flex h-12 w-fit cursor-pointer items-center rounded-full bg-[#c47c5a] px-6 text-sm font-bold text-white transition-colors hover:bg-[#a85f42] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">{promotion?.ctaText ?? campaignBanner?.ctaText ?? "مشاهده پیشنهادها"}</Link>
             </div>
             <div className="relative min-h-[380px]">
               <Image src={promotion?.image ?? campaignBanner?.desktopImage ?? "https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=1200&q=85"} alt="کلکسیون مجلسی بگ دونی" fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover" />

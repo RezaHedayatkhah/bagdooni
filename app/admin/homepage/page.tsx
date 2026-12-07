@@ -9,7 +9,10 @@ export const instant = false;
 export default async function AdminHomepage() {
   const session = await getSession();
   if (!session || !isAdminRole(session.role)) redirect("/login");
-  const configuration = await prisma.homepageConfiguration.findFirst({ include: { sections: { orderBy: { position: "asc" } } } });
+  const configuration = await prisma.homepageConfiguration.findFirst({
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    include: { sections: { orderBy: { position: "asc" } } },
+  });
   const initial = (configuration?.sections ?? []).map((section) => ({
     id: section.id,
     type: section.type as "HERO" | "FEATURED_CATEGORIES" | "FEATURED_PRODUCTS" | "NEW_ARRIVALS" | "BEST_SELLERS" | "PROMOTION" | "CURATED_COLLECTION" | "BRAND_SHOWCASE" | "BLOG" | "NEWSLETTER" | "CUSTOM",

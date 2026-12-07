@@ -29,23 +29,25 @@ export function ProductCard({ product }: { product: ProductCardData }) {
   return (
     <article className="group">
       <div className="relative aspect-[4/5] overflow-hidden rounded-[4px] bg-[#e9e1d3]">
-        {product.images[0] ? (
-          <Image
-            src={product.images[0].url}
-            alt={product.images[0].alt}
-            fill
-            unoptimized
-            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-            className="object-cover transition duration-500 group-hover:scale-[1.03]"
-          />
-        ) : (
-          <div className="grid h-full place-items-center text-sm text-[#183d32]/50">تصویر محصول</div>
-        )}
-        {discount > 0 && (
-          <span className="absolute right-3 top-3 rounded-full bg-[#c47c5a] px-3 py-1 text-xs text-white">
-            {discount}٪ تخفیف
-          </span>
-        )}
+        <Link href={`/products/${product.slug}`} aria-label={`مشاهده ${product.name}`} className="absolute inset-0 cursor-pointer">
+          {product.images[0] ? (
+            <Image
+              src={product.images[0].url}
+              alt={product.images[0].alt}
+              fill
+              unoptimized
+              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+              className="object-cover transition duration-500 group-hover:scale-[1.03]"
+            />
+          ) : (
+            <div className="grid h-full place-items-center text-sm text-[#183d32]/50">تصویر محصول</div>
+          )}
+          {discount > 0 && (
+            <span className="absolute right-3 top-3 rounded-full bg-[#c47c5a] px-3 py-1 text-xs text-white">
+              {discount}٪ تخفیف
+            </span>
+          )}
+        </Link>
         <button
           onClick={() =>
             toggleItem({
@@ -56,7 +58,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
               price: product.price,
             })
           }
-          className={`absolute left-3 top-3 grid size-9 place-items-center rounded-full bg-white/90 ${wishlisted ? "text-[#c47c5a]" : "text-[#183d32]"}`}
+          className={`absolute left-3 top-3 z-10 grid size-9 cursor-pointer place-items-center rounded-full bg-white/90 transition-colors hover:text-[#c47c5a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#183d32] ${wishlisted ? "text-[#c47c5a]" : "text-[#183d32]"}`}
           aria-label={`افزودن ${product.name} به علاقه‌مندی‌ها`}
         >
           <Heart size={17} />
@@ -85,7 +87,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
                 quantity: 1,
               })
             }
-            className="grid size-11 place-items-center rounded-full bg-[#183d32] text-white disabled:cursor-not-allowed disabled:opacity-40"
+            className="grid size-11 cursor-pointer place-items-center rounded-full bg-[#183d32] text-white transition-colors hover:bg-[#245543] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#183d32] disabled:cursor-not-allowed disabled:opacity-40"
             aria-label={`افزودن ${product.name} به سبد`}
           >
             <ShoppingBag size={19} />
