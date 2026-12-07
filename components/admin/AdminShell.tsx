@@ -1,5 +1,9 @@
+"use client";
+
+import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { useState } from "react";
 
 const groups = [
   { title: "داشبورد", links: [["نمای کلی", "/admin"]] },
@@ -10,6 +14,8 @@ const groups = [
 ];
 
 export function AdminShell({ children }: { children: ReactNode }) {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
   return (
     <div className="min-h-screen bg-[#f6f1e8]">
       <aside className="fixed right-0 top-0 z-40 hidden h-screen w-64 overflow-y-auto border-l border-[#d8c8b2] bg-[#183d32] px-4 py-6 text-white lg:block">
@@ -28,9 +34,39 @@ export function AdminShell({ children }: { children: ReactNode }) {
         </nav>
       </aside>
       <main className="lg:mr-64">
-        <div className="border-b border-[#d8c8b2] bg-white px-5 py-3 lg:hidden">
+        <div className="flex items-center justify-between border-b border-[#d8c8b2] bg-white px-5 py-3 lg:hidden">
           <Link href="/admin" className="font-black text-[#183d32]">پنل بگ دونی</Link>
+          <button
+            type="button"
+            className="grid size-10 place-items-center rounded border border-[#d8c8b2] text-[#183d32]"
+            onClick={() => setMobileMenuOpen((isOpen) => !isOpen)}
+            aria-label={mobileMenuOpen ? "بستن منوی مدیریت" : "باز کردن منوی مدیریت"}
+            aria-expanded={mobileMenuOpen}
+          >
+            {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
         </div>
+        {mobileMenuOpen && (
+          <nav className="max-h-[calc(100vh-64px)] overflow-y-auto bg-[#183d32] px-4 py-5 text-white lg:hidden">
+            {groups.map((group) => (
+              <div key={group.title} className="mb-5 last:mb-0">
+                <p className="px-3 text-xs text-white/55">{group.title}</p>
+                <div className="mt-2 space-y-1">
+                  {group.links.map(([label, href]) => (
+                    <Link
+                      key={href}
+                      href={href}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="block rounded px-3 py-2 text-sm text-white/85 hover:bg-white/10 hover:text-white"
+                    >
+                      {label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </nav>
+        )}
         {children}
       </main>
     </div>

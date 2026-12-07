@@ -1,9 +1,9 @@
 import { redirect } from "next/navigation";
-import { Header } from "@/components/layout/Header";
 import { getSession, isAdminRole } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { formatToman } from "@/lib/format";
 import { AdminProductTools } from "@/components/admin/AdminProductTools";
+import { AdminShell } from "@/components/admin/AdminShell";
 
 export const instant = false;
 
@@ -12,15 +12,14 @@ export default async function AdminProductsPage() {
   if (!session) redirect("/login");
   if (!isAdminRole(session.role)) redirect("/account");
   const [products, categories, brands] = await Promise.all([
-    prisma.product.findMany({ include: { category: true, brand: true }, orderBy: { createdAt: "desc" } }),
-    prisma.category.findMany({ where: { isActive: true }, orderBy: { name: "asc" } }),
+    prisma.product.findMany({ include: { category: true, brand: true, images: { orderBy: { position: "asc" }, take: 1 } }, orderBy: { createdAt: "desc" } }),
+    prisma.category.findMany({ orderBy: { name: "asc" } }),
     prisma.brand.findMany({ orderBy: { name: "asc" } }),
   ]);
 
   return (
-    <>
-      <Header />
-      <main className="container-shell py-12">
+    <AdminShell>
+      <div className="container-shell py-12">
         <div className="flex items-end justify-between">
           <div><p className="text-sm text-[#c47c5a]">مدیریت فروشگاه</p><h1 className="mt-2 text-4xl font-black text-[#183d32]">محصولات</h1></div>
           <a href="/admin" className="text-sm underline underline-offset-4">داشبورد</a>
@@ -38,14 +37,14 @@ export default async function AdminProductsPage() {
                   <td>{new Intl.NumberFormat("fa-IR").format(product.stock)}</td>
                   <td>{product.isActive ? "فعال" : "غیرفعال"}</td>
                   <td>
-                    <AdminProductTools product={product} categories={categories} brands={brands} />
+                    <AdminProductTools product={{ ...product, image: product.images[0]?.url ?? "" }} categories={categories} brands={brands} />
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-      </main>
-    </>
+      </div>
+    </AdminShell>
   );
 }
