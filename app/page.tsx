@@ -97,7 +97,7 @@ export default async function Home() {
                 <Link key={category.id} href={`/categories/${category.slug}`} className="group">
                   <div className={`relative overflow-hidden rounded-[5px] bg-[#d8c8b2] ${index % 3 === 0 ? "aspect-[3/4]" : "aspect-[4/5]"}`}>
                     <Image
-                      src={["https://images.unsplash.com/photo-1553062407-98eeb64c6a62","https://images.unsplash.com/photo-1566150905458-1bf1fc113f0d","https://images.unsplash.com/photo-1590874103328-eac38a683ce7","https://images.unsplash.com/photo-1584917865442-de89df76afd3","https://images.unsplash.com/photo-1548036328-c9fa89d128fa","https://images.unsplash.com/photo-1554342872-034a06541bad"][index]}
+                      src={category.image || ["https://images.unsplash.com/photo-1553062407-98eeb64c6a62","https://images.unsplash.com/photo-1566150905458-1bf1fc113f0d","https://images.unsplash.com/photo-1590874103328-eac38a683ce7","https://images.unsplash.com/photo-1584917865442-de89df76afd3","https://images.unsplash.com/photo-1548036328-c9fa89d128fa","https://images.unsplash.com/photo-1554342872-034a06541bad"][index]}
                       alt={category.name}
                       fill
                       sizes="(max-width: 768px) 50vw, 16vw"
