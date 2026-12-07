@@ -28,7 +28,7 @@ export default function WishlistPage() {
             {items.map((item) => (
               <article key={item.productId}>
                 <Link href={`/products/${item.slug}`} className="relative block aspect-[4/5] overflow-hidden rounded-[5px] bg-[#e9e1d3]">
-                  {item.image && <Image src={item.image} alt={item.name} fill sizes="25vw" className="object-cover" />}
+                  {item.image && <Image src={item.image} alt={item.name} fill unoptimized sizes="25vw" className="object-cover" />}
                 </Link>
                 <Link href={`/products/${item.slug}`} className="mt-3 block font-bold">{item.name}</Link>
                 <p className="mt-2 text-sm font-bold text-[#183d32]">{formatToman(item.price)}</p>

@@ -28,7 +28,7 @@ export default function CartPage() {
               {items.map((item) => (
                 <div key={`${item.productId}-${item.variantId ?? ""}`} className="grid grid-cols-[88px_1fr] gap-4 py-5 sm:grid-cols-[120px_1fr_auto]">
                   <div className="relative aspect-[4/5] overflow-hidden rounded-[4px] bg-[#e9e1d3]">
-                    {item.image && <Image src={item.image} alt={item.name} fill sizes="120px" className="object-cover" />}
+                    {item.image && <Image src={item.image} alt={item.name} fill unoptimized sizes="120px" className="object-cover" />}
                   </div>
                   <div>
                     <Link href={`/products/${item.productId}`} className="font-bold">{item.name}</Link>

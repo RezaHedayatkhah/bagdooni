@@ -72,7 +72,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <div className="grid gap-3">
             {product.images.length ? (
               <div className="relative aspect-[4/5] overflow-hidden rounded-[6px] bg-[#e9e1d3]">
-                <Image src={product.images[0].url} alt={product.images[0].alt} fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover" />
+                <Image src={product.images[0].url} alt={product.images[0].alt} fill unoptimized sizes="(max-width: 768px) 100vw, 50vw" className="object-cover" />
               </div>
             ) : (
               <div className="grid aspect-[4/5] place-items-center rounded-[6px] bg-[#e9e1d3]">تصویر محصول</div>
